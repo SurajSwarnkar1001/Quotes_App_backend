@@ -72,6 +72,8 @@ const UserSettingsSchema = new mongoose.Schema({
   fontFamily: { type: String, default: 'Serif' },
   gradientIndex: { type: Number, default: 0 },
   letterSpacing: { type: Number, default: 0 },
+  // Whether Daily Inspiration notifications are enabled for this user
+  dailyNotificationsEnabled: { type: Boolean, default: false },
   updatedAt: { type: Date, default: Date.now }
 });
 
@@ -101,7 +103,14 @@ app.get('/api/user-settings', async (req, res) => {
     let settings = await UserSettings.findOne({ userId });
     if (!settings) {
       console.log('No settings found for user, returning defaults');
-      settings = { userId, alignment: 'center', fontFamily: 'Serif', gradientIndex: 0, letterSpacing: 0 };
+      settings = {
+        userId,
+        alignment: 'center',
+        fontFamily: 'Serif',
+        gradientIndex: 0,
+        letterSpacing: 0,
+        dailyNotificationsEnabled: false
+      };
     }
     res.json(settings);
   } catch (error) {
@@ -118,11 +127,26 @@ app.post('/api/user-settings', async (req, res) => {
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-    const { alignment, fontFamily, gradientIndex, letterSpacing } = req.body;
+    const {
+      alignment,
+      fontFamily,
+      gradientIndex,
+      letterSpacing,
+      dailyNotificationsEnabled
+    } = req.body;
+
+    const updates = { updatedAt: Date.now() };
+    if (alignment !== undefined) updates.alignment = alignment;
+    if (fontFamily !== undefined) updates.fontFamily = fontFamily;
+    if (gradientIndex !== undefined) updates.gradientIndex = gradientIndex;
+    if (letterSpacing !== undefined) updates.letterSpacing = letterSpacing;
+    if (dailyNotificationsEnabled !== undefined) {
+      updates.dailyNotificationsEnabled = !!dailyNotificationsEnabled;
+    }
 
     const settings = await UserSettings.findOneAndUpdate(
       { userId },
-      { alignment, fontFamily, gradientIndex, letterSpacing, updatedAt: Date.now() },
+      updates,
       { upsert: true, new: true }
     );
 
