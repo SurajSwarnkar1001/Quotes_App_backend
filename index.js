@@ -73,7 +73,8 @@ const UserSettingsSchema = new mongoose.Schema({
   gradientIndex: { type: Number, default: 0 },
   letterSpacing: { type: Number, default: 0 },
   // Whether Daily Inspiration notifications are enabled for this user
-  dailyNotificationsEnabled: { type: Boolean, default: false },
+  // Default true so new users start with notifications on
+  dailyNotificationsEnabled: { type: Boolean, default: true },
   updatedAt: { type: Date, default: Date.now }
 });
 
@@ -109,7 +110,7 @@ app.get('/api/user-settings', async (req, res) => {
         fontFamily: 'Serif',
         gradientIndex: 0,
         letterSpacing: 0,
-        dailyNotificationsEnabled: false
+        dailyNotificationsEnabled: true
       };
     }
     res.json(settings);
