@@ -75,6 +75,7 @@ const UserSettingsSchema = new mongoose.Schema({
   // Whether Daily Inspiration notifications are enabled for this user
   // Default true so new users start with notifications on
   dailyNotificationsEnabled: { type: Boolean, default: true },
+  avatarIndex: { type: Number, default: 0 },
   updatedAt: { type: Date, default: Date.now }
 });
 
@@ -133,7 +134,8 @@ app.post('/api/user-settings', async (req, res) => {
       fontFamily,
       gradientIndex,
       letterSpacing,
-      dailyNotificationsEnabled
+      dailyNotificationsEnabled,
+      avatarIndex
     } = req.body;
 
     const updates = { updatedAt: Date.now() };
@@ -144,6 +146,7 @@ app.post('/api/user-settings', async (req, res) => {
     if (dailyNotificationsEnabled !== undefined) {
       updates.dailyNotificationsEnabled = !!dailyNotificationsEnabled;
     }
+    if (avatarIndex !== undefined) updates.avatarIndex = avatarIndex;
 
     const settings = await UserSettings.findOneAndUpdate(
       { userId },
